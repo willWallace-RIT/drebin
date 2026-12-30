@@ -1,0 +1,22 @@
+{
+  "name": "drebin",
+  "version": "0.2.0",
+  "description": "Opinionated zero-dependency backend module for turning verified ad views, banner focus, and banner hunts into Drebin Coin units.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./http": "./src/adapters/httpHandler.js",
+    "./express": "./src/adapters/expressHandler.js",
+    "./memory-store": "./src/adapters/memoryStore.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": ["drebin", "ads", "banners", "attention", "currency", "rewarded-ads", "backend"],
+  "license": "MIT"
+}
