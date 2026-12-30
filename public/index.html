@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drebin Coin — Attention-to-Currency Demo</title>
+  <style>
+    :root {
+      --bg: #0f1210;
+      --panel: #171c19;
+      --panel-2: #1f2622;
+      --border: #2c3830;
+      --text: #e6ece7;
+      --muted: #93a398;
+      --accent: #9bd655;
+      --accent-dim: rgba(155, 214, 85, 0.14);
+      --warn: #e6b84c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: #0b0e0c;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.06em; color: var(--accent); }
+    .brand p { margin: 0.15rem 0 0; font-size: 0.8rem; color: var(--muted); }
+    .balance-box {
+      padding: 0.55rem 1rem;
+      border: 1px solid var(--accent);
+      background: var(--accent-dim);
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem;
+    }
+    .card h2 {
+      margin: 0 0 0.8rem;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .unit-list, .shop-list { display: grid; gap: 0.75rem; }
+    .unit {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .unit-meta { font-size: 0.78rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      margin-right: 0.4rem;
+    }
+    button {
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.5rem 0.85rem;
+      border-radius: 5px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #0b0e0c;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--accent);
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .palette {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .draggable {
+      padding: 0.4rem 0.65rem;
+      border: 1px dashed var(--accent);
+      border-radius: 5px;
+      font-size: 0.75rem;
+      background: var(--accent-dim);
+      cursor: grab;
+    }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      transition: border-color 0.15s;
+    }
+    .dropzone.over { border-color: var(--accent); color: var(--text); }
+    .status {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 6px;
+      background: #101512;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--warn);
+      min-height: 2.2rem;
+    }
+    .ledger {
+      max-height: 220px;
+      overflow: auto;
+      font-size: 0.76rem;
+      display: grid;
+      gap: 0.4rem;
+    }
+    .ledger-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #222b25;
+      padding-bottom: 0.25rem;
+    }
+    pre {
+      background: #0b0e0c;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      overflow: auto;
+      font-size: 0.72rem;
+      max-height: 180px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>DREBIN COIN // 893</h1>
+      <p>Verified ad views, banner focus, and banner hunts → minted progression currency.</p>
+    </div>
+    <div class="balance-box" id="balance">0 Drebin</div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Active Placements</h2>
+      <div class="unit-list" id="placements"></div>
+      <div class="status" id="status">Ready. Start any placement to mint Drebin.</div>
+
+      <h2 style="margin-top: 1.25rem;">Drag-and-Drop Unit Builder</h2>
+      <div class="palette">
+        <div class="draggable" draggable="true" data-mode="watch" data-yield="20" data-ms="4000">+ Video Watch (+20)</div>
+        <div class="draggable" draggable="true" data-mode="focus" data-yield="12" data-ms="3000">+ Banner Focus (+12)</div>
+        <div class="draggable" draggable="true" data-mode="find" data-yield="15" data-ms="0">+ Banner Hunt (+15)</div>
+      </div>
+      <div class="dropzone" id="dropzone">Drop a unit block here to register it on the backend</div>
+      <button class="secondary" id="exportBtn">Refresh Exported Config JSON</button>
+      <pre id="configOut" style="margin-top: 0.6rem;"></pre>
+    </section>
+
+    <section style="display: grid; gap: 1.25rem; align-content: start;">
+      <div class="card">
+        <h2>Drebin Shop</h2>
+        <div class="shop-list" id="shop"></div>
+      </div>
+      <div class="card">
+        <h2>Ledger</h2>
+        <div class="ledger" id="ledger"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const userId = 'player-1';
+    const els = {
+      balance: document.getElementById('balance'),
+      placements: document.getElementById('placements'),
+      shop: document.getElementById('shop'),
+      ledger: document.getElementById('ledger'),
+      status: document.getElementById('status'),
+      dropzone: document.getElementById('dropzone'),
+      configOut: document.getElementById('configOut'),
+      exportBtn: document.getElementById('exportBtn')
+    };
+
+    function setStatus(msg) {
+      els.status.textContent = msg;
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    async function refresh() {
+      const state = await api(`/api/drebin/state?userId=${encodeURIComponent(userId)}`);
+      els.balance.textContent = `${state.balance} ${state.currencyName}`;
+
+      els.placements.innerHTML = '';
+      for (const p of state.placements) {
+        const div = document.createElement('div');
+        div.className = 'unit';
+        div.innerHTML = `
+          <div>
+            <div><span class="badge">${p.mode}</span><strong>${p.label}</strong></div>
+            <div class="unit-meta">+${p.baseYield} ${state.currencyName} · min ${Math.round(p.minDurationMs / 1000)}s</div>
+          </div>
+          <button>${p.ctaText || 'Start'}</button>
+        `;
+        div.querySelector('button').onclick = () => runPlacement(p);
+        els.placements.appendChild(div);
+      }
+
+      els.shop.innerHTML = '';
+      for (const item of state.shop) {
+        const div = document.createElement('div');
+        div.className = 'unit';
+        div.innerHTML = `
+          <div>
+            <strong>${item.label}</strong>
+            <div class="unit-meta">${item.reward}</div>
+          </div>
+          <button class="secondary">${item.cost} DP</button>
+        `;
+        div.querySelector('button').onclick = () => buyItem(item);
+        els.shop.appendChild(div);
+      }
+
+      els.ledger.innerHTML = state.ledger.length
+        ? state.ledger.map((tx) => `
+            <div class="ledger-row">
+              <span>${tx.type === 'mint' ? tx.placementId : tx.itemId}</span>
+              <span style="color:${tx.amount > 0 ? '#9bd655' : '#e6b84c'}">${tx.amount > 0 ? '+' : ''}${tx.amount}</span>
+            </div>
+          `).join('')
+        : '<div class="unit-meta">No transactions yet.</div>';
+    }
+
+    async function runPlacement(p) {
+      try {
+        const session = await api('/api/drebin/session/start', {
+          method: 'POST',
+          body: JSON.stringify({ userId, placementId: p.id })
+        });
+        const waitMs = session.minDurationMs;
+        if (waitMs > 0) {
+          setStatus(`Session active for "${p.label}" — verifying ${Math.round(waitMs / 1000)}s...`);
+          await new Promise((r) => setTimeout(r, waitMs + 150));
+          if (p.mode === 'focus') {
+            await api('/api/drebin/session/heartbeat', {
+              method: 'POST',
+              body: JSON.stringify({ sessionToken: session.sessionToken, visible: true, deltaMs: waitMs })
+            });
+          }
+        }
+        const done = await api('/api/drebin/session/complete', {
+          method: 'POST',
+          body: JSON.stringify({ sessionToken: session.sessionToken, proof: { visible: true } })
+        });
+        setStatus(`Minted +${done.minted} ${done.currencyName}! New balance: ${done.balance}`);
+        refresh();
+      } catch (err) {
+        setStatus(err.message);
+      }
+    }
+
+    async function buyItem(item) {
+      try {
+        const res = await api('/api/drebin/redeem', {
+          method: 'POST',
+          body: JSON.stringify({ userId, itemId: item.id })
+        });
+        setStatus(`Redeemed "${item.label}" (${res.reward}). Balance: ${res.balance}`);
+        refresh();
+      } catch (err) {
+        setStatus(err.message);
+      }
+    }
+
+    async function refreshConfig() {
+      const cfg = await api('/api/drebin/config');
+      els.configOut.textContent = JSON.stringify(cfg, null, 2);
+    }
+
+    // Drag and drop builder
+    document.querySelectorAll('.draggable').forEach((el) => {
+      el.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('application/json', JSON.stringify({
+          mode: el.dataset.mode,
+          baseYield: Number(el.dataset.yield),
+          minDurationMs: Number(el.dataset.ms)
+        }));
+      });
+    });
+
+    els.dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      els.dropzone.classList.add('over');
+    });
+    els.dropzone.addEventListener('dragleave', () => els.dropzone.classList.remove('over'));
+    els.dropzone.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      els.dropzone.classList.remove('over');
+      try {
+        const payload = JSON.parse(e.dataTransfer.getData('application/json'));
+        const id = `${payload.mode}-${Math.floor(Math.random() * 900 + 100)}`;
+        await api('/api/drebin/placements', {
+          method: 'POST',
+          body: JSON.stringify({
+            id,
+            label: `Custom ${payload.mode.toUpperCase()} Unit`,
+            mode: payload.mode,
+            baseYield: payload.baseYield,
+            minDurationMs: payload.minDurationMs,
+            cooldownMs: 3000,
+            uniquePerUser: payload.mode === 'find'
+          })
+        });
+        setStatus(`Added placement "${id}" to backend.`);
+        await refresh();
+        await refreshConfig();
+      } catch (err) {
+        setStatus(err.message);
+      }
+    });
+
+    els.exportBtn.onclick = refreshConfig;
+    refresh();
+    refreshConfig();
+  </script>
+</body>
+</html>
